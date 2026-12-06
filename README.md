@@ -1,1 +1,0 @@
-# maidol-prototype
