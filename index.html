@@ -131,6 +131,29 @@ body {
 	letter-spacing: 0.14em;
 }
 
+/* v16 #189: フルスクリーンボタン (スマホのブラウザバーを隠す) */
+#fullscreen-btn {
+	position: fixed;
+	right: 10px;
+	bottom: 10px;
+	z-index: 10;
+	padding: 8px 14px;
+	border: 2px solid #ff75b5;
+	border-radius: 999px;
+	background-color: rgba(255, 255, 255, 0.82);
+	color: #c2487f;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+#fullscreen-btn:active {
+	opacity: 1;
+}
+
 #status-notice {
 	position: relative;
 	background-color: #ffffff;
@@ -154,6 +177,32 @@ body {
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
+
+		<button id="fullscreen-btn" type="button">全画面</button>
+		<script>
+(function () {
+	var btn = document.getElementById('fullscreen-btn');
+	function isFullscreen() {
+		return !!(document.fullscreenElement || document.webkitFullscreenElement);
+	}
+	btn.addEventListener('click', function () {
+		if (isFullscreen()) {
+			(document.exitFullscreen || document.webkitExitFullscreen).call(document);
+		} else {
+			var el = document.documentElement;
+			var req = el.requestFullscreen || el.webkitRequestFullscreen;
+			if (req) {
+				req.call(el);
+			}
+		}
+	});
+	function syncLabel() {
+		btn.textContent = isFullscreen() ? '全画面を終わる' : '全画面';
+	}
+	document.addEventListener('fullscreenchange', syncLabel);
+	document.addEventListener('webkitfullscreenchange', syncLabel);
+}());
+		</script>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -180,7 +229,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":31916644,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":14984648,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
