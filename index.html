@@ -154,6 +154,26 @@ body {
 	opacity: 1;
 }
 
+/* v20: 全画面にできない環境 (iPhone Safari 等) 向けの案内トースト */
+#fs-hint {
+	position: fixed;
+	left: 50%;
+	bottom: 56px;
+	transform: translateX(-50%);
+	z-index: 11;
+	max-width: 86vw;
+	padding: 10px 16px;
+	border: 2px solid #ff75b5;
+	border-radius: 14px;
+	background-color: rgba(255, 255, 255, 0.96);
+	color: #8a2b52;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.5;
+	text-align: center;
+	display: none;
+}
+
 #status-notice {
 	position: relative;
 	background-color: #ffffff;
@@ -179,11 +199,25 @@ body {
 		</canvas>
 
 		<button id="fullscreen-btn" type="button">全画面</button>
+		<div id="fs-hint">このブラウザでは全画面にできません。<br>ホーム画面に追加すると全画面で遊べます</div>
 		<script>
 (function () {
 	var btn = document.getElementById('fullscreen-btn');
+	var hint = document.getElementById('fs-hint');
+	var hintTimer = null;
 	function isFullscreen() {
 		return !!(document.fullscreenElement || document.webkitFullscreenElement);
+	}
+	// v20: iPhone Safari は全画面API自体が無いため、効かない環境では
+	// 「ホーム画面に追加」の案内を出す (ボタンを押した時のフォールバック)
+	function showHint() {
+		hint.style.display = 'block';
+		if (hintTimer) {
+			clearTimeout(hintTimer);
+		}
+		hintTimer = setTimeout(function () {
+			hint.style.display = 'none';
+		}, 4500);
 	}
 	btn.addEventListener('click', function () {
 		if (isFullscreen()) {
@@ -192,7 +226,16 @@ body {
 			var el = document.documentElement;
 			var req = el.requestFullscreen || el.webkitRequestFullscreen;
 			if (req) {
-				req.call(el);
+				try {
+					var p = req.call(el);
+					if (p && typeof p.catch === 'function') {
+						p.catch(showHint);
+					}
+				} catch (e) {
+					showHint();
+				}
+			} else {
+				showHint();
 			}
 		}
 	});
@@ -229,7 +272,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":15457604,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":15470048,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
